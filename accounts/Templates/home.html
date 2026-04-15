@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gallery - Home</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --bg: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.6);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: rgba(255, 255, 255, 0.1);
+            --glass: rgba(255, 255, 255, 0.03);
+            --success: #22c55e;
+            --danger: #ef4444;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg);
+            background-image:
+                radial-gradient(circle at 10% 20%, rgba(99, 102, 241, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 90% 80%, rgba(139, 92, 246, 0.08) 0%, transparent 50%);
+            color: var(--text-main);
+            margin: 0;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Navbar */
+        nav {
+            padding: 1.5rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(12px);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: white;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .logo i { color: var(--primary); }
+
+        .nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            margin-left: 1.5rem;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .nav-links a:hover {
+            color: white;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+        }
+
+        /* Main Content */
+        .container {
+            padding: 3rem 5%;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Header & Filters */
+        .page-header {
+            margin-bottom: 3rem;
+            text-align: center;
+        }
+
+        .page-header h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(to right, #ffffff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .filter-glass-panel {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .filter-form {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-input {
+            flex: 1;
+            min-width: 200px;
+            border: 1px solid var(--border);
+            background: var(--glass);
+            border-radius: 10px;
+            padding: 0.8rem 1rem;
+            color: white;
+            font-family: inherit;
+        }
+        
+        .filter-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .filter-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 0.8rem 2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .filter-btn:hover {
+            background: var(--primary-hover);
+        }
+        
+        .filter-btn.secondary {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .filter-btn.secondary:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        /* Art Grid */
+        .art-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .art-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s;
+            text-decoration: none;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .art-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px -10px rgba(0,0,0,0.5);
+            border-color: rgba(99, 102, 241, 0.4);
+        }
+
+        .art-img-wrapper {
+            width: 100%;
+            aspect-ratio: 4/3;
+            overflow: hidden;
+            background: var(--glass);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .art-img-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s;
+        }
+        
+        .art-card:hover .art-img-wrapper img {
+            transform: scale(1.05);
+        }
+        
+        .placeholder-icon {
+            color: var(--border);
+            width: 50px;
+            height: 50px;
+        }
+
+        .art-info {
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        .art-category {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--primary);
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .art-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: white;
+            margin: 0 0 0.5rem 0;
+        }
+
+        .art-artist {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .art-footer {
+            margin-top: auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid var(--border);
+            padding-top: 1rem;
+        }
+
+        .art-price {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: white;
+        }
+        
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 5rem 0;
+            color: var(--text-muted);
+        }
+        
+        select option {
+            background: var(--bg);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <a href="{% url 'home' %}" class="logo">
+            <i data-lucide="palette"></i> ArtGallery
+        </a>
+        <div class="nav-links">
+            {% if request.user.is_authenticated %}
+                {% if request.user.role == 'admin' or request.user.is_staff %}
+                    <a href="{% url 'admin-dashboard' %}">Dashboard</a>
+                {% endif %}
+                <a href="#">Hello, {{ request.user.username|default:request.user.email }}</a>
+                <a href="{% url 'logout' %}" style="color: #fca5a5;">Logout</a>
+            {% else %}
+                <a href="{% url 'login' %}">Login</a>
+                <a href="{% url 'signup' %}" class="btn-primary">Sign Up</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="page-header">
+            <h1>Discover Original Art</h1>
+            <p style="color: var(--text-muted); font-size: 1.1rem;">Explore curated paintings, sculptures, and digital art.</p>
+        </div>
+
+        <div class="filter-glass-panel">
+            <form method="GET" action="{% url 'home' %}" class="filter-form">
+                <input type="text" name="q" value="{{ q }}" placeholder="Search title or artist..." class="filter-input">
+                
+                <select name="category" class="filter-input">
+                    <option value="">All Categories</option>
+                    {% for cat_val, cat_label in categories %}
+                        <option value="{{ cat_val }}" {% if cat_val == selected_category %}selected{% endif %}>{{ cat_label }}</option>
+                    {% endfor %}
+                </select>
+                
+                <input type="number" name="min_price" value="{{ min_price }}" placeholder="Min Price ($)" class="filter-input" style="max-width: 150px;">
+                <input type="number" name="max_price" value="{{ max_price }}" placeholder="Max Price ($)" class="filter-input" style="max-width: 150px;">
+                
+                <button type="submit" class="filter-btn">Search</button>
+                <a href="{% url 'home' %}" class="filter-btn secondary">Clear</a>
+            </form>
+        </div>
+
+        <div class="art-grid">
+            {% for artwork in artworks %}
+                <a href="{% url 'artwork-detail' artwork.id %}" class="art-card">
+                    <div class="art-img-wrapper">
+                        {% if artwork.image %}
+                            <img src="{{ artwork.image.url }}" alt="{{ artwork.title }}">
+                        {% else %}
+                            <i data-lucide="image" class="placeholder-icon"></i>
+                        {% endif %}
+                    </div>
+                    <div class="art-info">
+                        <div class="art-category">{{ artwork.category }}</div>
+                        <h3 class="art-title">{{ artwork.title }}</h3>
+                        <div class="art-artist">by {{ artwork.artist_name }}</div>
+                        <div class="art-footer">
+                            <div class="art-price">${{ artwork.price }}</div>
+                            {% if artwork.is_sold %}
+                                <span style="color: #fca5a5; font-size: 0.8rem; font-weight: 700;">SOLD OUT</span>
+                            {% else %}
+                                <span style="color: var(--primary); font-size: 0.8rem; font-weight: 700;">VIEW <i data-lucide="arrow-right" style="width: 14px; height: 14px; display: inline-block; vertical-align: middle;"></i></span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </a>
+            {% empty %}
+                <div class="empty-state">
+                    <i data-lucide="search-x" style="width: 48px; height: 48px; margin-bottom: 1rem; opacity: 0.5;"></i>
+                    <h2>No artworks found.</h2>
+                    <p>Try adjusting your search or filters.</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>

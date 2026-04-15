@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | User Auth</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --bg: #0f172a;
+            --sidebar-bg: rgba(15, 23, 42, 0.8);
+            --card-bg: rgba(30, 41, 59, 0.5);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: rgba(255, 255, 255, 0.1);
+            --glass: rgba(255, 255, 255, 0.03);
+            --success: #22c55e;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg);
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(99, 102, 241, 0.1) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(139, 92, 246, 0.1) 0%, transparent 40%);
+            color: var(--text-main);
+            margin: 0;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: var(--sidebar-bg);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            padding: 2rem 1.5rem;
+            z-index: 10;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 3rem;
+            background: linear-gradient(to right, #818cf8, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            color: var(--text-muted);
+            text-decoration: none;
+            border-radius: 12px;
+            transition: all 0.3s;
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+        }
+
+        .nav-link:hover {
+            background: var(--glass);
+            color: var(--text-main);
+        }
+
+        .nav-link.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 10px 15px -3px rgba(99, 102, 241, 0.3);
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            border-top: 1px solid var(--border);
+            padding-top: 1.5rem;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 2.5rem;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 3rem;
+        }
+
+        .admin-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .admin-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 12px;
+            background: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: white;
+        }
+
+        /* Dashboard UI Elements */
+        .glass-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 2rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .controls {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            position: relative;
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 0.8rem 1rem 0.8rem 3rem;
+            background: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: white;
+            transition: all 0.2s;
+        }
+
+        select {
+            padding: 0.8rem 1rem;
+            background: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: white;
+            cursor: pointer;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            font-weight: 500;
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        td {
+            padding: 1.25rem 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .badge-admin { background: rgba(99, 102, 241, 0.1); color: #818cf8; border: 1px solid rgba(99, 102, 241, 0.2); }
+        .badge-user { background: rgba(148, 163, 184, 0.1); color: #94a3b8; border: 1px solid rgba(148, 163, 184, 0.2); }
+        .badge-active { background: rgba(34, 197, 94, 0.1); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.2); }
+        .badge-inactive { background: rgba(239, 68, 68, 0.1); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.2); }
+
+        .action-btn {
+            padding: 0.5rem;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--glass);
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-right: 0.5rem;
+        }
+
+        .action-btn:hover {
+            color: var(--text-main);
+            border-color: var(--primary);
+        }
+
+        .action-btn.delete:hover {
+            color: var(--danger);
+            border-color: var(--danger);
+        }
+
+        .primary-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.2s;
+        }
+
+        .primary-btn:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+        }
+
+        .secondary-btn {
+            background: var(--glass);
+            color: white;
+            border: 1px solid var(--border);
+            padding: 0.8rem 1.5rem;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .secondary-btn:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+
+        .modal {
+            background: #1e293b;
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            width: 100%;
+            max-width: 450px;
+            padding: 2.5rem;
+            position: relative;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Logs Table */
+        .log-entry { font-size: 0.9rem; }
+        .log-timestamp { color: var(--text-muted); font-size: 0.8rem; }
+
+        .loading-spinner {
+            display: none;
+            margin: 2rem auto;
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--glass);
+            border-radius: 50%;
+            border-top-color: var(--primary);
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+            transition: transform 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .stat-info h3 { margin: 0; font-size: 1.5rem; font-weight: 700; }
+        .stat-info p { margin: 0; font-size: 0.8rem; color: var(--text-muted); }
+
+        /* Toast Notifications */
+        #toast-container {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            z-index: 1000;
+        }
+
+        .toast {
+            background: #1e293b;
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-top: 0.75rem;
+            animation: slideIn 0.3s ease-out;
+            min-width: 250px;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .toast-success { border-left: 4px solid var(--success); }
+        .toast-error { border-left: 4px solid var(--danger); }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="logo">
+            <i data-lucide="shield-check"></i>
+            AdminPanel
+        </div>
+        
+        <nav>
+            <div class="nav-link active" onclick="showSection('users')">
+                <i data-lucide="users"></i>
+                User Management
+            </div>
+            <div class="nav-link" onclick="showSection('logs')">
+                <i data-lucide="activity"></i>
+                Audit Logs
+            </div>
+            <div class="nav-link" onclick="showSection('artworks')">
+                <i data-lucide="image"></i>
+                Manage Artworks
+            </div>
+            <div class="nav-link" onclick="showSection('settings')">
+                <i data-lucide="settings"></i>
+                Settings
+            </div>
+        </nav>
+
+        <div class="sidebar-footer">
+            <a href="{% url 'logout' %}" class="nav-link" style="color: #fca5a5;">
+                <i data-lucide="log-out"></i>
+                Logout
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <header>
+            <div>
+                <h1 id="section-title">User Management</h1>
+                <p class="text-muted" id="section-desc">Manage system users, roles, and status.</p>
+            </div>
+            <div class="admin-info">
+                <div class="admin-avatar" id="header-avatar-container">
+                    {% if request.user.avatar %}
+                        <img src="{{ request.user.avatar.url }}" id="header-avatar-img" style="width: 100%; height: 100%; border-radius: 12px; object-fit: cover;">
+                    {% else %}
+                        <div id="header-avatar-initial">{{ request.user.username|slice:":1"|upper }}</div>
+                    {% endif %}
+                </div>
+            </div>
+        </header>
+
+        <!-- Stats Overview -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon" style="background: rgba(99, 102, 241, 0.1); color: var(--primary)">
+                    <i data-lucide="users"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 id="stat-total">--</h3>
+                    <p>Total Users</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background: rgba(34, 197, 94, 0.1); color: var(--success)">
+                    <i data-lucide="user-check"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 id="stat-active">--</h3>
+                    <p>Active Users</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background: rgba(245, 158, 11, 0.1); color: var(--warning)">
+                    <i data-lucide="mail"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 id="stat-pending">--</h3>
+                    <p>Unverified</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Registration Trend Chart -->
+        <div id="registration-chart-container" style="margin-bottom: 2.5rem;">
+            <div class="glass-card" style="padding: 1.5rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                    <div>
+                        <h3 style="margin: 0">Registration Trends</h3>
+                        <p class="text-muted" style="margin: 0; font-size: 0.8rem;">Daily user growth over the last 7 days.</p>
+                    </div>
+                </div>
+                <div style="height: 250px; width: 100%;">
+                    <canvas id="registrationChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- User Management Section -->
+        <section id="users-section">
+            <div class="glass-card">
+                <div class="controls">
+                    <div class="search-box">
+                        <i data-lucide="search"></i>
+                        <input type="text" id="user-search" placeholder="Search by email or username..." oninput="fetchUsers()">
+                    </div>
+                    <select id="role-filter" onchange="fetchUsers()">
+                        <option value="">All Roles</option>
+                        <option value="admin">Admins</option>
+                        <option value="user">Users</option>
+                    </select>
+                    <select id="status-filter" onchange="fetchUsers()">
+                        <option value="">All Status</option>
+                        <option value="true">Active</option>
+                        <option value="false">Inactive</option>
+                    </select>
+                    <button class="secondary-btn" onclick="exportUsers()" title="Export to CSV">
+                        <i data-lucide="download" style="width: 18px"></i>
+                        Export
+                    </button>
+                </div>
+
+                <div class="loading-spinner" id="users-loading"></div>
+                
+                <table id="users-table">
+                    <thead>
+                        <tr>
+                            <th>User</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th>Verified</th>
+                            <th>Joined</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="users-list">
+                        <!-- Users will be injected here -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Logs Section -->
+        <section id="logs-section" style="display: none;">
+            <div class="glass-card">
+                <table id="logs-table">
+                    <thead>
+                        <tr>
+                            <th>Admin</th>
+                            <th>Action</th>
+                            <th>Target</th>
+                            <th>Details</th>
+                            <th>Timestamp</th>
+                        </tr>
+                    </thead>
+                    <tbody id="logs-list">
+                        <!-- Logs will be injected here -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Artworks Section -->
+        <section id="artworks-section" style="display: none;">
+            <div class="glass-card">
+                <div class="controls" style="justify-content: space-between; flex-wrap: wrap;">
+                    <div style="display: flex; gap: 1rem; flex: 1; flex-wrap: wrap;">
+                        <div class="search-box">
+                            <i data-lucide="search"></i>
+                            <input type="text" id="artwork-search" placeholder="Search artworks..." oninput="filterArtworks()">
+                        </div>
+                        <select id="art-status-filter" onchange="filterArtworks()" style="padding: 0.8rem; background: var(--glass); border: 1px solid var(--border); border-radius: 12px; color: white;">
+                            <option value="">All Status</option>
+                            <option value="sold">Sold</option>
+                            <option value="available">Available</option>
+                        </select>
+                        <select id="art-visibility-filter" onchange="filterArtworks()" style="padding: 0.8rem; background: var(--glass); border: 1px solid var(--border); border-radius: 12px; color: white;">
+                            <option value="">All Visibility</option>
+                            <option value="false">Visible</option>
+                            <option value="true">Hidden</option>
+                        </select>
+                        <select id="art-sort-filter" onchange="filterArtworks()" style="padding: 0.8rem; background: var(--glass); border: 1px solid var(--border); border-radius: 12px; color: white;">
+                            <option value="date_desc">Newest First</option>
+                            <option value="price_asc">Price: Low to High</option>
+                            <option value="price_desc">Price: High to Low</option>
+                        </select>
+                    </div>
+                    <button class="primary-btn" onclick="openArtworkModal()">
+                        <i data-lucide="plus" style="width: 18px"></i> Add Artwork
+                    </button>
+                </div>
+                <div class="loading-spinner" id="artworks-loading"></div>
+                <table id="artworks-table">
+                    <thead>
+                        <tr>
+                            <th>Preview</th>
+                            <th>Art Details</th>
+                            <th>Price</th>
+                            <th>Status/Visibility</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="artworks-list"></tbody>
+                </table>
+                <div id="artworks-pagination" style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.5rem;">
+                    <span id="artworks-page-info" style="color: var(--text-muted); font-size: 0.9rem;">Showing page 1</span>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <button class="secondary-btn" id="art-prev-btn" onclick="changeArtPage(-1)" disabled style="padding: 0.5rem 1rem;">Previous</button>
+                        <button class="secondary-btn" id="art-next-btn" onclick="changeArtPage(1)" style="padding: 0.5rem 1rem;">Next</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Settings Section -->
+        <section id="settings-section" style="display: none;">
+            <div class="glass-card" style="max-width: 600px;">
+                <h3 style="margin-top: 0">Admin Account Settings</h3>
+                <p class="text-muted">Manage your administrative profile and preferences.</p>
+                <hr style="border-color: var(--border); margin: 2rem 0;">
+                
+                <div style="margin-bottom: 2rem">
+                    <label style="display: block; margin-bottom: 0.5rem; color: var(--text-muted)">Public Username</label>
+                    <input type="text" value="{{ request.user.username }}" style="width: 100%; padding: 0.8rem; background: var(--glass); border: 1px solid var(--border); border-radius: 12px; color: white;" disabled>
+                </div>
+                
+                <div style="margin-bottom: 2rem">
+                    <label style="display: block; margin-bottom: 0.5rem; color: var(--text-muted)">Email Address</label>
+                    <input type="email" value="{{ request.user.email }}" style="width: 100%; padding: 0.8rem; background: var(--glass); border: 1px solid var(--border); border-radius: 12px; color: white;" disabled>
+                </div>
+
+                <div style="background: rgba(99, 102, 241, 0.05); padding: 1.5rem; border-radius: 16px; border: 1px solid rgba(99, 102, 241, 0.1);">
+                    <h4 style="margin-top: 0">Admin Role</h4>
+                    <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 0">Your account is registered as a system administrator. Some safety settings are managed by your organization.</p>
+                </div>
+
+                <hr style="border-color: var(--border); margin: 2rem 0;">
+                
+                <h3 style="margin-top: 0">Profile Picture</h3>
+                <p class="text-muted">Upload a custom avatar for your admin account.</p>
+                
+                <div style="display: flex; align-items: center; gap: 2rem; margin-top: 1.5rem;">
+                    <div class="admin-avatar" style="width: 80px; height: 80px; font-size: 2rem;" id="settings-avatar-preview">
+                        {% if request.user.avatar %}
+                            <img src="{{ request.user.avatar.url }}" style="width: 100%; height: 100%; border-radius: 12px; object-fit: cover;">
+                        {% else %}
+                            {{ request.user.username|slice:":1"|upper }}
+                        {% endif %}
+                    </div>
+                    <div>
+                        <input type="file" id="avatar-input" accept="image/*" style="display: none;" onchange="uploadAvatar()">
+                        <button class="secondary-btn" onclick="document.getElementById('avatar-input').click()">
+                            <i data-lucide="upload-cloud" style="width: 18px"></i>
+                            Select Image
+                        </button>
+                        <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.5rem;">Recommended: Square JPG or PNG, max 2MB.</p>
+                    </div>
+                </div>
+
+                <hr style="border-color: var(--border); margin: 2rem 0;">
+                
+                <h3 style="margin-top: 0">Security</h3>
+                <p class="text-muted">Update your account password.</p>
+                
+                <form id="password-form" onsubmit="changePassword(event)" style="margin-top: 1.5rem">
+                    <div style="margin-bottom: 1.25rem">
+                        <label style="display: block; margin-bottom: 0.5rem; color: var(--text-muted)">Current Password</label>
+                        <input type="password" id="current-password" required style="width: 100%; padding: 0.8rem; background: var(--glass); border: 1px solid var(--border); border-radius: 12px; color: white;">
+                    </div>
+                    <div style="margin-bottom: 1.25rem">
+                        <label style="display: block; margin-bottom: 0.5rem; color: var(--text-muted)">New Password</label>
+                        <input type="password" id="new-password" required style="width: 100%; padding: 0.8rem; background: var(--glass); border: 1px solid var(--border); border-radius: 12px; color: white;">
+                    </div>
+                    <div style="margin-bottom: 2rem">
+                        <label style="display: block; margin-bottom: 0.5rem; color: var(--text-muted)">Confirm New Password</label>
+                        <input type="password" id="confirm-new-password" required style="width: 100%; padding: 0.8rem; background: var(--glass); border: 1px solid var(--border); border-radius: 12px; color: white;">
+                    </div>
+                    <button type="submit" class="primary-btn">Update Password</button>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <!-- Toast Container -->
+    <div id="toast-container"></div>
+
+    <!-- Modals -->
+    <div class="modal-overlay" id="artwork-modal">
+        <div class="modal">
+            <h2 id="artwork-modal-title">Add Artwork</h2>
+            <p style="color: var(--text-muted); margin-bottom: 2rem;">Fill in the artwork details below.</p>
+            <form id="artwork-form" onsubmit="saveArtwork(event)">
+                <input type="hidden" id="artwork-id">
+                <div style="margin-bottom: 1rem">
+                    <label style="display: block; margin-bottom: 0.5rem; color: var(--text-muted);">Title</label>
+                    <input type="text" id="art-title" required style="width: 100%; padding: 0.8rem; background: var(--glass); border: 1px solid var(--border); border-radius: 12px; color: white;">
+                </div>
+                <div style="margin-bottom: 1rem">
+                    <label style="display: block; margin-bottom: 0.5rem; color: var(--text-muted);">Artist Name</label>
+                    <input type="text" id="art-artist" required style="width: 100%; padding: 0.8rem; background: var(--glass); border: 1px solid var(--border); border-radius: 12px; color: white;">
+                </div>
+                <div style="margin-bottom: 1rem; display: flex; gap: 1rem;">
+                    <div style="flex:1">
+                        <label style="display: block; margin-bottom: 0.5rem; color: var(--text-muted);">Price ($)</label>
+                        <input type="number" id="art-price" step="0.01" required style="width: 100%; padding: 0.8rem; background: var(--glass); border: 1px solid var(--border); border-radius: 12px; color: white;">
+                    </div>
+                    <div style="flex:1">
+                        <label style="display: block; margin-bottom: 0.5rem; color: var(--text-muted);">Image</label>
+                        <input type="file" id="art-image" accept="image/*" style="width: 100%; color: white;">
+                    </div>
+                </div>
+                <div style="margin-bottom: 1.5rem">
+                    <label style="display: block; margin-bottom: 0.5rem; color: var(--text-muted);">Description</label>
+                    <textarea id="art-desc" required rows="3" style="width: 100%; padding: 0.8rem; background: var(--glass); border: 1px solid var(--border); border-radius: 12px; color: white; resize: none;"></textarea>
+                </div>
+                <div style="display: flex; gap: 1rem">
+                    <button type="button" onclick="closeModal()" style="flex: 1; background: var(--glass); color: white; border: 1px solid var(--border); padding: 0.8rem; border-radius: 12px; cursor: pointer;">Cancel</button>
+                    <button type="submit" style="flex: 1; background: var(--primary); color: white; border: none; padding: 0.8rem; border-radius: 12px; cursor: pointer; font-weight: 600;">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="edit-modal">
+        <div class="modal">
+            <h2 id="modal-title">Edit User</h2>
+            <p id="modal-desc" style="color: var(--text-muted); margin-bottom: 2rem;">Update user role and account status.</p>
+            
+            <input type="hidden" id="edit-user-id">
+            
+            <div style="margin-bottom: 1.5rem">
+                <label style="display: block; margin-bottom: 0.5rem; color: var(--text-muted); font-size: 0.9rem;">Account Role</label>
+                <select id="edit-role" style="width: 100%">
+                    <option value="user">User</option>
+                    <option value="admin">Admin</option>
+                </select>
+            </div>
+
+            <div style="margin-bottom: 2.5rem">
+                <label style="display: block; margin-bottom: 0.5rem; color: var(--text-muted); font-size: 0.9rem;">Account Status</label>
+                <select id="edit-status" style="width: 100%">
+                    <option value="true">Active</option>
+                    <option value="false">Inactive / Suspended</option>
+                </select>
+            </div>
+
+            <div style="display: flex; gap: 1rem">
+                <button onclick="closeModal()" style="flex: 1; background: var(--glass); color: white; border: 1px solid var(--border); padding: 0.8rem; border-radius: 12px; cursor: pointer;">Cancel</button>
+                <button onclick="saveUserChanges()" style="flex: 1; background: var(--primary); color: white; border: none; padding: 0.8rem; border-radius: 12px; cursor: pointer; font-weight: 600;">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirm Dialog -->
+    <div class="modal-overlay" id="confirm-modal">
+        <div class="modal" style="text-align: center;">
+            <div style="background: rgba(239, 68, 68, 0.1); width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; color: var(--danger)">
+                <i data-lucide="alert-triangle" size="32"></i>
+            </div>
+            <h2 id="confirm-title">Are you sure?</h2>
+            <p id="confirm-desc" style="color: var(--text-muted); margin-bottom: 2rem;">This action cannot be undone.</p>
+            
+            <div style="display: flex; gap: 1rem">
+                <button onclick="closeModal()" style="flex: 1; background: var(--glass); color: white; border: 1px solid var(--border); padding: 0.8rem; border-radius: 12px; cursor: pointer;">Cancel</button>
+                <button id="confirm-btn" style="flex: 1; background: var(--danger); color: white; border: none; padding: 0.8rem; border-radius: 12px; cursor: pointer; font-weight: 600;">Delete User</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        function showSection(section) {
+            document.getElementById('users-section').style.display = section === 'users' ? 'block' : 'none';
+            document.getElementById('logs-section').style.display = section === 'logs' ? 'block' : 'none';
+            document.getElementById('settings-section').style.display = section === 'settings' ? 'block' : 'none';
+            document.getElementById('artworks-section').style.display = section === 'artworks' ? 'block' : 'none';
+            
+            const statsGrid = document.querySelector('.stats-grid');
+            if (statsGrid) statsGrid.style.display = section === 'users' ? 'grid' : 'none';
+
+            // Update UI
+            document.getElementById('section-title').innerText = 
+                section === 'users' ? 'User Management' : 
+                (section === 'logs' ? 'Audit Logs' : 
+                (section === 'artworks' ? 'Artworks Management' : 'Admin Settings'));
+            
+            document.getElementById('section-desc').innerText = 
+                section === 'users' ? 'Manage system users, roles, and status.' : 
+                (section === 'logs' ? 'View history of admin actions and accountability logs.' : 
+                (section === 'artworks' ? 'Manage artworks, inventory, and listings.' : 'Manage your profile and system preferences.'));
+            
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+                if (link.innerText.toLowerCase().includes(section) || (section === 'artworks' && link.innerText.toLowerCase().includes('artworks'))) {
+                    link.classList.add('active');
+                }
+            });
+
+            const chartContainer = document.getElementById('registration-chart-container');
+            if (chartContainer) chartContainer.style.display = section === 'users' ? 'block' : 'none';
+
+            if (section === 'users') { fetchUsers(); fetchStats(); }
+            if (section === 'logs') fetchLogs();
+            if (section === 'artworks') fetchArtworks();
+        }
+
+        async function fetchStats() {
+            try {
+                const res = await fetch('/api/admin/stats/');
+                const stats = await res.json();
+                document.getElementById('stat-total').innerText = stats.total;
+                document.getElementById('stat-active').innerText = stats.active;
+                document.getElementById('stat-pending').innerText = stats.pending;
+                
+                if (stats.chart_data) {
+                    renderChart(stats.chart_data);
+                }
+            } catch (err) {
+                console.error("Failed to fetch statistics");
+            }
+        }
+
+        let regChartInstance = null;
+        function renderChart(data) {
+            const ctx = document.getElementById('registrationChart').getContext('2d');
+            
+            if (regChartInstance) {
+                regChartInstance.destroy();
+            }
+
+            const labels = data.map(d => d.day);
+            const counts = data.map(d => d.count);
+
+            regChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'New Registrations',
+                        data: counts,
+                        borderColor: '#6366f1',
+                        backgroundColor: 'rgba(99, 102, 241, 0.1)',
+                        borderWidth: 3,
+                        tension: 0.4,
+                        fill: true,
+                        pointBackgroundColor: '#818cf8',
+                        pointBorderColor: '#fff',
+                        pointHoverRadius: 6,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                            ticks: { color: '#94a3b8', stepSize: 1 }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#94a3b8' }
+                        }
+                    }
+                }
+            });
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            toast.innerHTML = `
+                <i data-lucide="${type === 'success' ? 'check-circle' : 'alert-circle'}" style="width: 18px"></i>
+                <span>${message}</span>
+            `;
+            container.appendChild(toast);
+            lucide.createIcons();
+            
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(10px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        async function exportUsers() {
+            try {
+                window.location.href = '/api/admin/export/';
+                showToast("Generating CSV download...");
+            } catch (err) {
+                showToast("Failed to export users", 'error');
+            }
+        }
+
+        async function changePassword(e) {
+            e.preventDefault();
+            const current = document.getElementById('current-password').value;
+            const newPass = document.getElementById('new-password').value;
+            const confirm = document.getElementById('confirm-new-password').value;
+
+            if (newPass !== confirm) {
+                showToast("Passwords do not match", 'error');
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/admin/change-password/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}' },
+                    body: JSON.stringify({ current_password: current, new_password: newPass })
+                });
+                
+                const data = await res.json();
+                if (res.ok) {
+                    showToast("Password updated successfully");
+                    document.getElementById('password-form').reset();
+                } else {
+                    showToast(data.error || "Failed to update password", 'error');
+                }
+            } catch (err) {
+                showToast("An error occurred", 'error');
+            }
+        }
+
+        async function uploadAvatar() {
+            const input = document.getElementById('avatar-input');
+            if (!input.files || !input.files[0]) return;
+
+            const formData = new FormData();
+            formData.append('avatar', input.files[0]);
+
+            showToast("Uploading avatar...");
+
+            try {
+                const res = await fetch('/api/admin/upload-avatar/', {
+                    method: 'POST',
+                    headers: { 'X-CSRFToken': '{{ csrf_token }}' },
+                    body: formData
+                });
+                
+                const data = await res.json();
+                if (res.ok) {
+                    showToast("Profile picture updated!");
+                    
+                    // Update all avatar displays on the page
+                    const newUrl = data.url;
+                    
+                    // Header
+                    const headerContainer = document.getElementById('header-avatar-container');
+                    headerContainer.innerHTML = `<img src="${newUrl}" style="width: 100%; height: 100%; border-radius: 12px; object-fit: cover;">`;
+                    
+                    // Settings Preview
+                    const settingsPreview = document.getElementById('settings-avatar-preview');
+                    settingsPreview.innerHTML = `<img src="${newUrl}" style="width: 100%; height: 100%; border-radius: 12px; object-fit: cover;">`;
+                    
+                } else {
+                    showToast(data.error || "Failed to upload image", 'error');
+                }
+            } catch (err) {
+                showToast("An error occurred during upload", 'error');
+            }
+        }
+
+        async function fetchUsers() {
+            const query = document.getElementById('user-search').value;
+            const role = document.getElementById('role-filter').value;
+            const active = document.getElementById('status-filter').value;
+            
+            document.getElementById('users-loading').style.display = 'block';
+            document.getElementById('users-table').style.opacity = '0.5';
+
+            try {
+                const res = await fetch(`/api/admin/users/?q=${query}&role=${role}&active=${active}`);
+                const users = await res.json();
+                
+                const tbody = document.getElementById('users-list');
+                tbody.innerHTML = '';
+                
+                users.forEach(user => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>
+                            <div style="font-weight: 600">${user.username}</div>
+                            <div style="font-size: 0.8rem; color: var(--text-muted)">${user.email}</div>
+                        </td>
+                        <td><span class="badge badge-${user.role}">${user.role}</span></td>
+                        <td><span class="badge badge-${user.is_active ? 'active' : 'inactive'}">${user.is_active ? 'Active' : 'Inactive'}</span></td>
+                        <td>
+                            ${user.is_verified ? '<i data-lucide="check-circle" style="color: var(--success); width: 18px"></i>' : '<i data-lucide="x-circle" style="color: var(--danger); width: 18px"></i>'}
+                        </td>
+                        <td style="font-size: 0.85rem; color: var(--text-muted)">${new Date(user.date_joined).toLocaleDateString()}</td>
+                        <td>
+                            <button class="action-btn" onclick="openEditModal(${user.id}, '${user.role}', ${user.is_active})"><i data-lucide="edit-2" style="width: 16px"></i></button>
+                            <button class="action-btn delete" onclick="openDeleteModal(${user.id}, '${user.email}')"><i data-lucide="trash-2" style="width: 16px"></i></button>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+                lucide.createIcons();
+            } catch (err) {
+                console.error(err);
+            } finally {
+                document.getElementById('users-loading').style.display = 'none';
+                document.getElementById('users-table').style.opacity = '1';
+            }
+        }
+
+        async function fetchLogs() {
+            const res = await fetch('/api/admin/logs/');
+            const logs = await res.json();
+            const tbody = document.getElementById('logs-list');
+            tbody.innerHTML = '';
+            logs.forEach(log => {
+                const tr = document.createElement('tr');
+                tr.className = 'log-entry';
+                tr.innerHTML = `
+                    <td>${log.admin_email}</td>
+                    <td><span class="badge" style="background: rgba(255,255,255,0.05)">${log.action_type}</span></td>
+                    <td>${log.target_user_email}</td>
+                    <td>${log.details}</td>
+                    <td class="log-timestamp">${new Date(log.timestamp).toLocaleString()}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function openEditModal(id, role, status) {
+            document.getElementById('edit-user-id').value = id;
+            document.getElementById('edit-role').value = role;
+            document.getElementById('edit-status').value = status.toString();
+            document.getElementById('edit-modal').style.display = 'flex';
+        }
+
+        function openDeleteModal(id, email) {
+            document.getElementById('confirm-desc').innerText = `Are you sure you want to delete ${email}? This action is permanent.`;
+            document.getElementById('confirm-btn').onclick = () => deleteUser(id);
+            document.getElementById('confirm-modal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.querySelectorAll('.modal-overlay').forEach(m => m.style.display = 'none');
+        }
+
+        async function saveUserChanges() {
+            const id = document.getElementById('edit-user-id').value;
+            const role = document.getElementById('edit-role').value;
+            const status = document.getElementById('edit-status').value;
+
+            try {
+                // Save role change
+                await fetch(`/api/admin/users/${id}/`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}' },
+                    body: JSON.stringify({ action: 'role', value: role })
+                });
+
+                // Save status change
+                await fetch(`/api/admin/users/${id}/`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}' },
+                    body: JSON.stringify({ action: 'status', value: status })
+                });
+
+                showToast("User updated successfully");
+                closeModal();
+                fetchUsers();
+                fetchStats();
+            } catch (err) {
+                showToast("Failed to update user", 'error');
+            }
+        }
+
+        async function deleteUser(id) {
+            try {
+                await fetch(`/api/admin/users/${id}/`, {
+                    method: 'DELETE',
+                    headers: { 'X-CSRFToken': '{{ csrf_token }}' }
+                });
+                showToast("User deleted successfully", 'error');
+                closeModal();
+                fetchUsers();
+                fetchStats();
+            } catch (err) {
+                showToast("Failed to delete user", 'error');
+            }
+        }
+
+        // Artwork JS
+        let currentArtPage = 1;
+
+        function filterArtworks() {
+            currentArtPage = 1;
+            fetchArtworks();
+        }
+
+        function changeArtPage(delta) {
+            currentArtPage += delta;
+            fetchArtworks();
+        }
+
+        async function fetchArtworks() {
+            const query = document.getElementById('artwork-search').value;
+            const status = document.getElementById('art-status-filter').value;
+            const hidden = document.getElementById('art-visibility-filter').value;
+            const sort = document.getElementById('art-sort-filter').value;
+            
+            document.getElementById('artworks-loading').style.display = 'block';
+            document.getElementById('artworks-table').style.opacity = '0.5';
+
+            try {
+                const url = `/api/admin/artworks/?q=${query}&status=${status}&hidden=${hidden}&sort=${sort}&page=${currentArtPage}&limit=5`;
+                const res = await fetch(url);
+                const data = await res.json();
+                const artworks = data.results;
+                
+                const tbody = document.getElementById('artworks-list');
+                tbody.innerHTML = '';
+                
+                artworks.forEach(art => {
+                    const tr = document.createElement('tr');
+                    const imgUrl = art.image ? art.image : 'https://via.placeholder.com/60';
+                    // Escape data for inline JSON parsing
+                    const artJson = encodeURIComponent(JSON.stringify(art));
+                    tr.innerHTML = `
+                        <td>
+                            <img src="${imgUrl}" style="width:60px; height:60px; border-radius:8px; object-fit:cover; border:1px solid var(--border)">
+                        </td>
+                        <td>
+                            <div style="font-weight: 600">${art.title}</div>
+                            <div style="font-size: 0.8rem; color: var(--text-muted)">by ${art.artist_name}</div>
+                        </td>
+                        <td style="font-weight: 600; color: var(--success)">$${art.price}</td>
+                        <td>
+                            <span class="badge ${art.is_sold ? 'badge-inactive' : 'badge-active'}" style="margin-bottom: 4px; display: inline-block;">
+                                ${art.is_sold ? 'Sold' : 'Available'}
+                            </span><br>
+                            <span class="badge" style="background: rgba(255,255,255,0.05)">
+                                ${art.is_hidden ? 'Hidden' : 'Visible'}
+                            </span>
+                        </td>
+                        <td>
+                            <button class="action-btn" onclick="openEditArtworkModal('${artJson}')" title="Edit"><i data-lucide="edit-2" style="width: 16px"></i></button>
+                            <button class="action-btn" onclick="toggleArtStatus(${art.id}, 'sold', ${!art.is_sold})" title="Toggle Sold Status"><i data-lucide="dollar-sign" style="width: 16px"></i></button>
+                            <button class="action-btn" onclick="toggleArtStatus(${art.id}, 'hidden', ${!art.is_hidden})" title="Toggle Visibility"><i data-lucide="${art.is_hidden ? 'eye-off' : 'eye'}" style="width: 16px"></i></button>
+                            <button class="action-btn delete" onclick="deleteArtwork(${art.id})"><i data-lucide="trash-2" style="width: 16px"></i></button>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+                
+                // Update pagination info
+                document.getElementById('artworks-page-info').innerText = `Showing page ${currentArtPage} of ${Math.ceil(data.total / 5) || 1}`;
+                document.getElementById('art-prev-btn').disabled = currentArtPage <= 1;
+                document.getElementById('art-next-btn').disabled = currentArtPage >= Math.ceil(data.total / 5);
+                
+                lucide.createIcons();
+            } catch (err) {
+                console.error(err);
+            } finally {
+                document.getElementById('artworks-loading').style.display = 'none';
+                document.getElementById('artworks-table').style.opacity = '1';
+            }
+        }
+
+        function openArtworkModal() {
+            document.getElementById('artwork-form').reset();
+            document.getElementById('artwork-id').value = '';
+            document.getElementById('artwork-modal-title').innerText = 'Add Artwork';
+            document.getElementById('artwork-modal').style.display = 'flex';
+        }
+
+        function openEditArtworkModal(artEncoded) {
+            const art = JSON.parse(decodeURIComponent(artEncoded));
+            document.getElementById('artwork-id').value = art.id;
+            document.getElementById('art-title').value = art.title;
+            document.getElementById('art-artist').value = art.artist_name;
+            document.getElementById('art-price').value = art.price;
+            document.getElementById('art-desc').value = art.description;
+            // Note: Image input files cannot be pre-filled due to browser security.
+            document.getElementById('artwork-modal-title').innerText = 'Edit Artwork';
+            document.getElementById('artwork-modal').style.display = 'flex';
+        }
+
+        async function saveArtwork(e) {
+            e.preventDefault();
+            const id = document.getElementById('artwork-id').value;
+            const formData = new FormData();
+            formData.append('title', document.getElementById('art-title').value);
+            formData.append('artist_name', document.getElementById('art-artist').value);
+            formData.append('price', document.getElementById('art-price').value);
+            formData.append('description', document.getElementById('art-desc').value);
+            
+            const imageFile = document.getElementById('art-image').files[0];
+            if (imageFile) formData.append('image', imageFile);
+
+            const url = id ? `/api/admin/artworks/${id}/` : '/api/admin/artworks/';
+            const method = id ? 'PUT' : 'POST';
+
+            try {
+                const res = await fetch(url, {
+                    method: method,
+                    headers: { 'X-CSRFToken': '{{ csrf_token }}' },
+                    body: formData
+                });
+                if (res.ok) {
+                    showToast(id ? "Artwork updated" : "Artwork added");
+                    closeModal();
+                    fetchArtworks();
+                } else {
+                    const data = await res.json();
+                    showToast(data.error || "Failed to save artwork", 'error');
+                }
+            } catch(e) { showToast("An error occurred", 'error'); }
+        }
+
+        async function toggleArtStatus(id, type, value) {
+            try {
+                await fetch(`/api/admin/artworks/${id}/status/`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}' },
+                    body: JSON.stringify({ action: type, value: value })
+                });
+                showToast("Status updated");
+                fetchArtworks();
+            } catch(e) { showToast("Error updating status", 'error'); }
+        }
+
+        async function deleteArtwork(id) {
+            if(!confirm("Are you sure you want to delete this artwork?")) return;
+            try {
+                await fetch(`/api/admin/artworks/${id}/`, {
+                    method: 'DELETE',
+                    headers: { 'X-CSRFToken': '{{ csrf_token }}' }
+                });
+                showToast("Artwork deleted", 'error');
+                fetchArtworks();
+            } catch(e) { showToast("Error deleting", 'error'); }
+        }
+
+        // Load users on init
+        fetchUsers();
+        fetchStats();
+    </script>
+</body>
+</html>

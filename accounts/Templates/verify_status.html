@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+
+{% block title %}Email Verification{% endblock %}
+
+{% block content %}
+    {% if success %}
+        <div style="text-align: center;">
+            <div style="font-size: 4rem; color: #86efac; margin-bottom: 1rem;">✓</div>
+            <h1>Verification Success</h1>
+            <p class="muted">Your email has been successfully verified. You can now access all features.</p>
+            <button onclick="window.location.href='/login/'">Go to Login</button>
+        </div>
+    {% else %}
+        <div style="text-align: center;">
+            <div style="font-size: 4rem; color: #fca5a5; margin-bottom: 1rem;">✕</div>
+            <h1>Verification Failed</h1>
+            <p class="muted">{{ error|default:"The verification link is invalid or has expired." }}</p>
+            <button onclick="window.location.href='/signup/'">Try Signing Up Again</button>
+        </div>
+    {% endif %}
+{% endblock %}
